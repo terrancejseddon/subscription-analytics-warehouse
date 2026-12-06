@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: stg_plan_catalog
+    description: "Cleaned subscription plan catalog with USD pricing and normalized monthly MRR."
+    columns:
+      - name: plan_id
+        data_tests:
+          - not_null
+          - unique
+      - name: billing_interval
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['monthly', 'annual', 'one_time']
+
+  - name: stg_users
+    description: "Cleaned user accounts with standardized ISO-2 country codes."
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+          - unique
+      - name: device_id
+        data_tests:
+          - not_null
+      - name: country
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['US', 'CA', 'GB', 'DE', 'AU', 'FR', 'UNKNOWN']
+
+  - name: stg_subscriptions
+    description: "Webhook-deduplicated subscription lifecycle state records."
+    columns:
+      - name: subscription_state_key
+        data_tests:
+          - not_null
+          - unique
+      - name: subscription_id
+        data_tests:
+          - not_null
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['trialing', 'active', 'canceled']
+
+  - name: stg_subscriptions_current
+    description: "Latest state per subscription_id (unique key feed for SCD Type 2 snapshot)."
+    columns:
+      - name: subscription_id
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        data_tests:
+          - not_null
+
+  - name: stg_invoices
+    description: "Webhook-deduplicated billing invoices with USD amounts."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - not_null
+          - unique
+      - name: invoice_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['subscription', 'addon', 'refund', 'chargeback']
+
+  - name: stg_events
+    description: "Standardized clickstream telemetry with cleaned platforms and ingestion lag metrics."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ios', 'android', 'web', 'unknown']
