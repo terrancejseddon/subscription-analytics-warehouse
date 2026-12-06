@@ -1,0 +1,9 @@
+snapshots:
+  - name: snap_user_subscriptions
+    description: "SCD Type 2 snapshot tracking subscription plan tier and status transitions over time."
+    relation: ref('stg_subscriptions_current')
+    config:
+      target_schema: snapshots
+      strategy: timestamp
+      unique_key: subscription_id
+      updated_at: updated_at
