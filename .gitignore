@@ -1,0 +1,29 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local warehouse & BI extracts
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
+exports/
+
+# dbt artifacts
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# Airflow local logs
+airflow/logs/
+airflow/*.db
+airflow/*.pid
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db
