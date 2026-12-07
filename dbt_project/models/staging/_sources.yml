@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw B2C subscription, billing, and telemetry tables loaded idempotently by Python ingestion."
+    schema: raw
+    tables:
+      - name: plan_catalog
+        description: "Subscription plan tiers and one-time add-on pricing catalog."
+      - name: users
+        description: "Registered user accounts with acquisition metadata and ~2% dirty country strings."
+      - name: subscriptions
+        description: "Subscription lifecycle webhook records (~4% duplicate webhook retries)."
+      - name: invoices
+        description: "Billing invoices including subscriptions, add-ons, partial refunds, chargebacks, and ~4% duplicate webhooks."
+      - name: events
+        description: "Product clickstream telemetry including pre-auth anonymous events, late-arriving mobile events, and ~2% dirty platforms."

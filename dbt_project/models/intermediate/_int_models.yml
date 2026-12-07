@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: int_identity_stitching
+    description: "Clickstream telemetry with pre-authentication anonymous device_id events stitched to canonical user_id."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: resolved_user_id
+        data_tests:
+          - not_null
+      - name: is_pre_auth_stitched
+        data_tests:
+          - not_null
+
+  - name: int_user_sessions
+    description: "Sessionized user telemetry using a 30-minute inactivity timeout partitioned by stitched user_id."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: session_id
+        data_tests:
+          - not_null
+      - name: session_event_seq
+        data_tests:
+          - not_null
+
+  - name: int_subscription_months
+    description: "Monthly point-in-time active paid subscription MRR spine (1 row per active paid user-month; excludes unpaid trials)."
+    columns:
+      - name: user_month_key
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        data_tests:
+          - not_null
+      - name: month_start
+        data_tests:
+          - not_null
+      - name: monthly_mrr_usd
+        data_tests:
+          - not_null
