@@ -1,0 +1,51 @@
+services:
+  airflow:
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+    container_name: pulsestream-airflow
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+      # Keep active single-writer DuckDB on Linux Docker volume (avoids Windows NTFS locks)
+      PYTHONPATH: /opt/airflow/project/src
+      WAREHOUSE_DB_PATH: /opt/airflow/warehouse/warehouse.duckdb
+      EXPORTS_DIR: /opt/airflow/exports
+      DBT_PROJECT_DIR: /opt/airflow/project/dbt_project
+      DBT_PROFILES_DIR: /opt/airflow/project/dbt_project
+      DBT_TARGET_PATH: /tmp/dbt_target
+      DBT_LOG_PATH: /tmp/dbt_logs
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../src:/opt/airflow/project/src
+      - ../dbt_project:/opt/airflow/project/dbt_project
+      - ../exports:/opt/airflow/exports
+      - duckdb_data:/opt/airflow/warehouse
+    command:
+      - bash
+      - -c
+      - |
+        airflow db migrate &&
+        (airflow users create \
+          --username admin \
+          --password admin \
+          --firstname Terrance \
+          --lastname Seddon \
+          --role Admin \
+          --email admin@example.com || true) &&
+        exec airflow standalone
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  duckdb_data:
