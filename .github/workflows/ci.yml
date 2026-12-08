@@ -1,0 +1,58 @@
+name: CI — Lint, Test, and dbt Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-warehouse:
+    name: Python Lint, Pytest, and End-to-End dbt Build
+    runs-on: ubuntu-latest
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      WAREHOUSE_DB_PATH: /tmp/ci_warehouse.duckdb
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install project and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint Python with Ruff
+        run: ruff check src tests
+
+      - name: Run unit and integration tests
+        run: pytest -v
+
+      - name: Run synthetic ingestion into CI DuckDB
+        run: python -m ingestion.pipeline --num-users 2000 --db-path "$WAREHOUSE_DB_PATH"
+
+      - name: Run dbt build (full-refresh)
+        run: >
+          dbt build
+          --project-dir dbt_project
+          --profiles-dir dbt_project
+          --no-version-check
+          --full-refresh
+
+      - name: Run dbt build (incremental + SCD2 idempotency pass)
+        run: >
+          dbt build
+          --project-dir dbt_project
+          --profiles-dir dbt_project
+          --no-version-check
+
+      - name: Export BI mart extracts (CSV & Parquet smoke test)
+        run: python -m ingestion.export_bi --db-path "$WAREHOUSE_DB_PATH" --output-dir /tmp/ci_exports
