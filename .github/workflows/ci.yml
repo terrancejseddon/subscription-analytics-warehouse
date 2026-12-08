@@ -31,7 +31,7 @@ jobs:
           python -m pip install -e ".[dev]"
 
       - name: Lint Python with Ruff
-        run: ruff check src tests
+        run: ruff check src tests airflow/dags
 
       - name: Run unit and integration tests
         run: pytest -v
